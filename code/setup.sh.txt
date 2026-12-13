@@ -1,0 +1,22 @@
+# Выполнялось на vm-1 (на vm-2 первая строка: NAME=vm-2)
+NAME=vm-1
+sudo mkdir -p /opt/web
+sudo cp ~/server.py /opt/web/server.py
+sudo chmod 644 /opt/web/server.py
+sudo tee /etc/systemd/system/web.service > /dev/null <<EOF
+[Unit]
+After=network.target
+
+[Service]
+Environment=INSTANCE_NAME=$NAME PORT=8080
+ExecStart=/usr/bin/python3 /opt/web/server.py
+Restart=always
+DynamicUser=yes
+
+[Install]
+WantedBy=multi-user.target
+EOF
+sudo systemctl daemon-reload
+sudo systemctl enable --now web
+sleep 2
+curl http://localhost:8080/
